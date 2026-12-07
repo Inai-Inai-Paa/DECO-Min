@@ -44,6 +44,24 @@ public sealed class CameraController : MonoBehaviour
 	private float _rollSpeed =
 		60f;
 
+	[Header("Terrain Collision")]
+	[SerializeField]
+	private bool _preventTerrainPenetration = true;
+
+	[Tooltip("Collision layers used when no CameraVolume is selected (Default and Ground).")]
+	[SerializeField]
+	private LayerMask _terrainLayerMask = (1 << 0) | (1 << 9);
+
+	[Min(0.01f)]
+	[SerializeField]
+	private float _minimumCollisionRadius = 0.2f;
+
+	[Min(0f)]
+	[SerializeField]
+	private float _collisionMargin = 0.05f;
+
+	private readonly RaycastHit[] _collisionHits = new RaycastHit[32];
+
 	private readonly List<CameraVolume> _volumes =
 		new List<CameraVolume>();
 
@@ -141,6 +159,71 @@ public sealed class CameraController : MonoBehaviour
 		}
 
 		UpdateCurrentVolume();
+	}
+
+	// Shared by Follow and Blend; always use the currently selected volume.
+	public Vector3 ResolveCameraPosition(
+		Vector3 lookPosition,
+		Vector3 desiredPosition,
+		float fieldOfView)
+	{
+		bool preventPenetration = _currentVolume != null
+			? _currentVolume.Config.preventTerrainPenetration
+			: _preventTerrainPenetration;
+		int layerMask = _currentVolume != null
+			? _currentVolume.Config.terrainLayerMask.value
+			: _terrainLayerMask.value;
+
+		if (!preventPenetration || layerMask == 0 || _controlledCamera == null)
+		{
+			return desiredPosition;
+		}
+
+		Vector3 offset = desiredPosition - lookPosition;
+		float distance = offset.magnitude;
+		if (distance <= Mathf.Epsilon)
+		{
+			return desiredPosition;
+		}
+
+		// Enclose the near-plane corners, including when the camera rolls.
+		float near = _controlledCamera.nearClipPlane;
+		float halfHeight = _controlledCamera.orthographic
+			? _controlledCamera.orthographicSize
+			: near * Mathf.Tan(Mathf.Clamp(fieldOfView, 1f, 179f) * 0.5f * Mathf.Deg2Rad);
+		float halfWidth = halfHeight * _controlledCamera.aspect;
+		float radius = Mathf.Max(_minimumCollisionRadius,
+			Mathf.Sqrt(near * near + halfHeight * halfHeight + halfWidth * halfWidth));
+		Vector3 direction = offset / distance;
+
+		int hitCount = Physics.SphereCastNonAlloc(
+			lookPosition, radius, direction, _collisionHits, distance,
+			layerMask, QueryTriggerInteraction.Ignore);
+		RaycastHit[] hits = _collisionHits;
+		if (hitCount == _collisionHits.Length)
+		{
+			// A full buffer may omit the closest hit; do not trust its ordering.
+			hits = Physics.SphereCastAll(lookPosition, radius, direction,
+				distance, layerMask, QueryTriggerInteraction.Ignore);
+			hitCount = hits.Length;
+		}
+
+		float safeDistance = distance;
+		for (int i = 0; i < hitCount; ++i)
+		{
+			Collider obstacle = hits[i].collider;
+			if (obstacle == null ||
+				(_player != null && obstacle.transform.IsChildOf(_player.transform)) ||
+				obstacle.transform.IsChildOf(_controlledCamera.transform))
+			{
+				continue;
+			}
+
+			safeDistance = Mathf.Min(safeDistance,
+				Mathf.Max(0f, hits[i].distance - _collisionMargin));
+		}
+
+		return lookPosition + direction * safeDistance;
 	}
 
 	private void FixedUpdate()

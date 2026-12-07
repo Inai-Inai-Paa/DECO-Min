@@ -14,8 +14,10 @@ public class MissionOrderSystem : MonoBehaviour
     [SerializeField] private Button[] buttonObj;
 
     [SerializeField] private GameObject[] clearIcon;
-    [SerializeField] private Animator _animator;
+    [SerializeField] private Animator _titleAnimator;
+    [SerializeField] private Animator _panelAnimator;
 
+    [SerializeField] private Image missionTitleImage;
 
 
     // 仮実装
@@ -38,7 +40,7 @@ public class MissionOrderSystem : MonoBehaviour
     {
         _orderPanel.SetActive(false);
 
-       
+        ChangeColor();
     }
 
     private void Update()
@@ -47,7 +49,7 @@ public class MissionOrderSystem : MonoBehaviour
         //パネルが表示されてなければリターン
         if (!_isActive) return;
 
-
+        // 決定ボタン = Enter
         if (Keyboard.current != null &&
             Keyboard.current.enterKey.wasPressedThisFrame)
         {
@@ -65,9 +67,10 @@ public class MissionOrderSystem : MonoBehaviour
         }
 
         if (Keyboard.current != null &&
-            Keyboard.current.backspaceKey.wasPressedThisFrame)
+            Keyboard.current.cKey.wasPressedThisFrame)
         {
-           // OrderPanelClose();
+            // デバッグ用　チェック用 Cキー
+            // OrderPanelClose();
         }
 
         if (Keyboard.current.sKey.wasPressedThisFrame)
@@ -108,10 +111,12 @@ public class MissionOrderSystem : MonoBehaviour
     {
         Debug.Log("OrderPanelOpen");
         // パネルを開くアニメーションはここで
-        PlayTitleEffect();
 
         _orderPanel.SetActive(true);
         _isActive = true;
+
+        PlayPanelEffect();
+//        PlayTitleEffect();
 
         _select = 0;
         SelectButton();
@@ -128,14 +133,29 @@ public class MissionOrderSystem : MonoBehaviour
         }
     }
 
+    // ボタン決定処理
     private void SelectButton()
     {
         selectIcon.transform.position = buttonObj[_select].transform.position;
         buttonObj[_select].Select();
     }
 
+
+    // アニメーション再生
     public void PlayTitleEffect()
     {
-        _animator.Play("UITitleAnime", 0, 0);
+        // 「カニを倒そう」
+        _titleAnimator.Play("UITitleAnime", 0, 0);
+    }
+    public void PlayPanelEffect()
+    {
+        // 背景込みでミッション本
+        _panelAnimator.Play("UIPanelAnime", 0, 0);
+    }
+    private void ChangeColor()
+    {
+        // 初期透明用
+        missionTitleImage.color = new Color(1, 1, 1, 0);
+        Debug.Log("changecolor");
     }
 }

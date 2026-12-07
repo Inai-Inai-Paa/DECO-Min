@@ -31,6 +31,17 @@ public class PlayerMove : PlayerState
             {
                 player.ChangePlayerState(Instantiate(_peelState));
             }
+
+            // Finisher
+            if (player.playerInputData.FinisherPressed)
+            {
+                Enemy enemy = Enemy.SelectFinisherTarget(player.transform);
+
+                if (enemy != null && enemy.TryPerformFinisher(player.transform) && player._animator != null)
+                {
+                    player._animator.SetTrigger("Finish");
+                }
+            }
         }
     }
 
@@ -44,10 +55,10 @@ public class PlayerMove : PlayerState
             player.playerInputData.JumpPressedTime = -Mathf.Infinity;
             player.baseVelocity = new Vector3(player.baseVelocity.x, jumpForce, player.baseVelocity.z);
 
-            player._animator.SetTrigger("Jump");
+            if (player._animator != null) player._animator.SetTrigger("Jump");
         }
         else
-            player._animator.ResetTrigger("Jump");
+            if (player._animator != null) player._animator.ResetTrigger("Jump");
     }
 
     private void Move()
@@ -71,11 +82,11 @@ public class PlayerMove : PlayerState
                 Time.fixedDeltaTime * moveSpeed * input.magnitude
             );
 
-            player._animator.SetBool("IsRun", true);
+            if (player._animator != null) player._animator.SetBool("IsRun", true);
         }
         else
         {
-            player._animator.SetBool("IsRun", false);
+            if (player._animator != null) player._animator.SetBool("IsRun", false);
         }
 
         player.baseVelocity = new Vector3(velocity.x, player.baseVelocity.y, velocity.z);

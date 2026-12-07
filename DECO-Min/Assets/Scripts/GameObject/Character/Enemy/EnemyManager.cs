@@ -2,81 +2,57 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 
 /// <summary>
-/// 敵全体の登録、出現数、Wave進行を管理するクラス
+/// Shared settings and lifecycle for EnemyPopulationArea groups.
+/// Each area owns its spawn count and formation. This manager applies
+/// shared cooldowns, resets groups when the player dies or a scene loads,
+/// and raises group events.
 /// </summary>
 public class EnemyManager : MonoBehaviour
 {
+    public const float DefaultGroupWipeRespawnSeconds = 300.0f;
+    public const float DefaultDespawnDelaySeconds = 10.0f;
+    public const float DefaultChaseOutsideSeconds = 10.0f;
+
     [Serializable]
     public class EnemyEvent : UnityEvent<Enemy>
     {
-    }
-
-    [Serializable]
-    public class WaveEvent : UnityEvent<int>
-    {
-    }
-
-    [Serializable]
-    private class EnemyWave
-    {
-        [SerializeField] private string _waveName = "Wave";
-        [SerializeField, Min(0)] private int _targetDefeatCount = 0;
-        [SerializeField, Min(1)] private int _maxAliveCount = 5;
-        [SerializeField] private bool _useAllSpawners = true;
-        [SerializeField] private EnemySpawner[] _spawners;
-
-        public string WaveName => _waveName;
-        public int TargetDefeatCount => _targetDefeatCount;
-        public int MaxAliveCount => _maxAliveCount;
-        public bool UseAllSpawners => _useAllSpawners;
-        public IReadOnlyList<EnemySpawner> Spawners => _spawners;
     }
 
     public static EnemyManager Instance { get; private set; }
 
     [Header("参照")]
     [SerializeField] private Transform _playerTransform;
-    [SerializeField] private EnemySpawner[] _spawners;
+    [SerializeField] private EnemyPopulationArea[] _areas;
     [SerializeField] private bool _autoFindPlayer = true;
-    [SerializeField] private bool _autoFindSpawners = true;
+    [SerializeField] private bool _autoFindAreas = true;
 
-    [Header("敵数管理")]
-    [SerializeField, Min(1)] private int _maxAliveCount = 5;
+    [Header("再出現")]
+    [SerializeField, Min(0.0f)] private float _groupWipeRespawnSeconds = DefaultGroupWipeRespawnSeconds;
+    [SerializeField, Min(0.0f)] private float _despawnDelaySeconds = DefaultDespawnDelaySeconds;
+    [SerializeField, Min(0.0f)] private float _chaseOutsideSeconds = DefaultChaseOutsideSeconds;
 
-    [Header("Wave")]
-    [SerializeField] private bool _startWaveOnStart = true;
-    [SerializeField, Min(0.0f)] private float _nextWaveDelay = 1.0f;
-    [SerializeField] private List<EnemyWave> _waves = new List<EnemyWave>();
+    [Header("リセット")]
+    [SerializeField] private bool _resetWhenPlayerDies = true;
+    [SerializeField] private UnityEvent _onPopulationReset = new UnityEvent();
 
     [Header("通知")]
-    [SerializeField] private EnemyEvent _onEnemyDied = new EnemyEvent();
-    [SerializeField] private WaveEvent _onWaveStarted = new WaveEvent();
-    [SerializeField] private WaveEvent _onWaveEnded = new WaveEvent();
-    [SerializeField] private UnityEvent _onAllEnemiesDefeated = new UnityEvent();
+    [SerializeField] private EnemyEvent _onEnemyDefeated = new EnemyEvent();
+    [SerializeField] private UnityEvent _onGroupWiped = new UnityEvent();
+    [SerializeField] private UnityEvent _onGroupSpawned = new UnityEvent();
+    [SerializeField] private UnityEvent _onGroupDespawned = new UnityEvent();
 
-    private readonly List<Enemy> _aliveEnemies = new List<Enemy>();
-    private int _currentWaveIndex = -1;
-    private int _defeatedCountInWave;
-    private int _totalDefeatedCount;
-    private bool _isWaveRunning;
-    private bool _hasSpawnedInWave;
-    private float _nextWaveTimer;
+    private readonly List<EnemyPopulationArea> _runtimeAreas = new List<EnemyPopulationArea>();
+    private bool _playerDeathConsumed;
+    private int _enableFrame;
 
-    public IReadOnlyList<Enemy> AliveEnemies => _aliveEnemies;
     public Transform PlayerTransform => _playerTransform;
-    public int CurrentEnemyCount => _aliveEnemies.Count;
-    public int RemainingEnemyCount => GetRemainingEnemyCount();
-    public int TotalDefeatedCount => _totalDefeatedCount;
-    public int CurrentWaveIndex => _currentWaveIndex;
-    public bool IsWaveRunning => _isWaveRunning;
-    public int MaxAliveCount => GetCurrentMaxAliveCount();
-    public bool CanSpawnEnemy => CurrentEnemyCount < MaxAliveCount;
-    public UnityEvent OnAllEnemiesDefeated => _onAllEnemiesDefeated;
-    public EnemyEvent OnEnemyDied => _onEnemyDied;
-    public WaveEvent OnWaveStarted => _onWaveStarted;
-    public WaveEvent OnWaveEnded => _onWaveEnded;
+    public float GroupWipeRespawnSeconds => _groupWipeRespawnSeconds;
+    public float DespawnDelaySeconds => _despawnDelaySeconds;
+    public float ChaseOutsideSeconds => _chaseOutsideSeconds;
+    public IReadOnlyList<EnemyPopulationArea> Areas => _runtimeAreas;
 
     private void Awake()
     {
@@ -87,40 +63,28 @@ public class EnemyManager : MonoBehaviour
         }
 
         Instance = this;
-        InitializeReferences();
+        CachePlayer();
+    }
+
+    private void OnEnable()
+    {
+        _enableFrame = Time.frameCount;
+        SceneManager.sceneLoaded += HandleSceneLoaded;
     }
 
     private void Start()
     {
-        StopAllSpawners();
-
-        if (_startWaveOnStart)
-        {
-            StartWave(0);
-        }
+        CollectAreas();
     }
 
     private void Update()
     {
-        RemoveNullEnemies();
+        TickPlayerDeath();
+    }
 
-        if (_isWaveRunning)
-        {
-            UpdateWaveClearCheck();
-            return;
-        }
-
-        if (_nextWaveTimer <= 0.0f)
-        {
-            return;
-        }
-
-        _nextWaveTimer -= Time.deltaTime;
-
-        if (_nextWaveTimer <= 0.0f)
-        {
-            StartWave(_currentWaveIndex + 1);
-        }
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
     }
 
     private void OnDestroy()
@@ -131,286 +95,149 @@ public class EnemyManager : MonoBehaviour
         }
     }
 
-    public void RegisterEnemy(GameObject enemyObject)
+    public void RegisterArea(EnemyPopulationArea area)
     {
-        if (enemyObject == null)
+        if (area == null || _runtimeAreas.Contains(area))
         {
             return;
         }
 
-        RegisterEnemy(enemyObject.GetComponent<Enemy>());
+        _runtimeAreas.Add(area);
     }
 
-    public void RegisterEnemy(Enemy enemy)
+    public void UnregisterArea(EnemyPopulationArea area)
     {
-        if (enemy == null || _aliveEnemies.Contains(enemy))
-        {
-            return;
-        }
-
-        _aliveEnemies.Add(enemy);
-        _hasSpawnedInWave = true;
-        enemy.SetTarget(_playerTransform);
-        enemy.Died += HandleEnemyDied;
+        _runtimeAreas.Remove(area);
     }
 
-    public void UnregisterEnemy(Enemy enemy)
+    public void NotifyEnemyDefeated(Enemy enemy)
     {
-        if (enemy == null)
-        {
-            return;
-        }
-
-        enemy.Died -= HandleEnemyDied;
-        _aliveEnemies.Remove(enemy);
+        _onEnemyDefeated.Invoke(enemy);
     }
 
-    public void StartWave(int waveIndex)
+    public void NotifyGroupWiped()
     {
-        if (waveIndex < 0)
-        {
-            return;
-        }
-
-        if (_waves.Count > 0 && waveIndex >= _waves.Count)
-        {
-            _onAllEnemiesDefeated.Invoke();
-            return;
-        }
-
-        _currentWaveIndex = waveIndex;
-        _defeatedCountInWave = 0;
-        _hasSpawnedInWave = false;
-        _isWaveRunning = true;
-        _nextWaveTimer = 0.0f;
-
-        StopAllSpawners();
-        StartCurrentWaveSpawners();
-        _onWaveStarted.Invoke(_currentWaveIndex);
+        _onGroupWiped.Invoke();
     }
 
-    public void EndCurrentWave()
+    public void NotifyGroupSpawned()
     {
-        if (!_isWaveRunning)
+        _onGroupSpawned.Invoke();
+    }
+
+    public void NotifyGroupDespawned()
+    {
+        _onGroupDespawned.Invoke();
+    }
+
+    public void NotifyPlayerDied()
+    {
+        if (_playerDeathConsumed)
         {
             return;
         }
 
-        _isWaveRunning = false;
-        StopAllSpawners();
-        _onWaveEnded.Invoke(_currentWaveIndex);
-
-        if (_waves.Count == 0 || _currentWaveIndex + 1 >= _waves.Count)
-        {
-            _onAllEnemiesDefeated.Invoke();
-        }
-        else
-        {
-            _nextWaveTimer = _nextWaveDelay;
-        }
+        _playerDeathConsumed = true;
+        ResetPopulation();
     }
 
-    public void ClearAllEnemies()
+    public void ResetPopulation()
     {
-        _isWaveRunning = false;
-        _nextWaveTimer = 0.0f;
-        StopAllSpawners();
-
-        for (int i = _aliveEnemies.Count - 1; i >= 0; i--)
+        for (int i = _runtimeAreas.Count - 1; i >= 0; i--)
         {
-            Enemy enemy = _aliveEnemies[i];
-            UnregisterEnemy(enemy);
+            EnemyPopulationArea area = _runtimeAreas[i];
 
-            if (enemy != null)
+            if (area == null)
             {
-                Destroy(enemy.gameObject);
+                _runtimeAreas.RemoveAt(i);
+                continue;
+            }
+
+            area.ResetForRestart();
+        }
+
+        _onPopulationReset.Invoke();
+    }
+
+    private void TickPlayerDeath()
+    {
+        if (!_resetWhenPlayerDies)
+        {
+            return;
+        }
+
+        CachePlayer();
+
+        if (_playerTransform == null)
+        {
+            return;
+        }
+
+        Player player = _playerTransform.GetComponent<Player>();
+
+        if (player == null || player.Status == null)
+        {
+            return;
+        }
+
+        if (player.Status.currentHealth > 0.0f)
+        {
+            _playerDeathConsumed = false;
+            return;
+        }
+
+        NotifyPlayerDied();
+    }
+
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (Time.frameCount == _enableFrame)
+        {
+            return;
+        }
+
+        _playerDeathConsumed = false;
+        CachePlayer();
+        ResetPopulation();
+    }
+
+    private void CollectAreas()
+    {
+        if (_areas != null)
+        {
+            for (int i = 0; i < _areas.Length; i++)
+            {
+                RegisterArea(_areas[i]);
             }
         }
 
-        _aliveEnemies.Clear();
-    }
-
-    public void SetPlayerTransform(Transform playerTransform)
-    {
-        _playerTransform = playerTransform;
-
-        foreach (Enemy enemy in _aliveEnemies)
-        {
-            if (enemy != null)
-            {
-                enemy.SetTarget(_playerTransform);
-            }
-        }
-    }
-
-    public bool ContainsSpawner(EnemySpawner spawner)
-    {
-        if (spawner == null)
-        {
-            return false;
-        }
-
-        EnemyWave wave = GetCurrentWave();
-
-        if (wave != null && !wave.UseAllSpawners)
-        {
-            return ContainsSpawner(wave.Spawners, spawner);
-        }
-
-        return ContainsSpawner(_spawners, spawner);
-    }
-
-    private void HandleEnemyDied(Enemy enemy)
-    {
-        UnregisterEnemy(enemy);
-        _defeatedCountInWave++;
-        _totalDefeatedCount++;
-        _onEnemyDied.Invoke(enemy);
-        UpdateWaveClearCheck();
-    }
-
-    private void UpdateWaveClearCheck()
-    {
-        if (!_isWaveRunning)
+        if (!_autoFindAreas)
         {
             return;
         }
 
-        EnemyWave wave = GetCurrentWave();
+        EnemyPopulationArea[] found = FindObjectsByType<EnemyPopulationArea>(
+            FindObjectsInactive.Exclude,
+            FindObjectsSortMode.None);
 
-        if (wave != null && wave.TargetDefeatCount > 0)
+        for (int i = 0; i < found.Length; i++)
         {
-            if (_defeatedCountInWave >= wave.TargetDefeatCount)
-            {
-                EndCurrentWave();
-            }
-
-            return;
-        }
-
-        if (_hasSpawnedInWave && CurrentEnemyCount <= 0)
-        {
-            EndCurrentWave();
+            RegisterArea(found[i]);
         }
     }
 
-    private void InitializeReferences()
+    private void CachePlayer()
     {
-        if (_playerTransform == null && _autoFindPlayer)
-        {
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
-
-            if (player != null)
-            {
-                _playerTransform = player.transform;
-            }
-        }
-
-        if ((_spawners == null || _spawners.Length == 0) && _autoFindSpawners)
-        {
-            _spawners = FindObjectsOfType<EnemySpawner>();
-        }
-    }
-
-    private void StopAllSpawners()
-    {
-        if (_spawners == null)
+        if (_playerTransform != null || !_autoFindPlayer)
         {
             return;
         }
 
-        foreach (EnemySpawner spawner in _spawners)
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+
+        if (player != null)
         {
-            if (spawner != null)
-            {
-                spawner.StopWave();
-            }
-        }
-    }
-
-    private void StartCurrentWaveSpawners()
-    {
-        EnemyWave wave = GetCurrentWave();
-
-        if (wave == null || wave.UseAllSpawners)
-        {
-            StartSpawners(_spawners);
-            return;
-        }
-
-        StartSpawners(wave.Spawners);
-    }
-
-    private void StartSpawners(IReadOnlyList<EnemySpawner> spawners)
-    {
-        if (spawners == null)
-        {
-            return;
-        }
-
-        foreach (EnemySpawner spawner in spawners)
-        {
-            if (spawner != null)
-            {
-                spawner.StartWave();
-            }
-        }
-    }
-
-    private int GetCurrentMaxAliveCount()
-    {
-        EnemyWave wave = GetCurrentWave();
-        return wave != null ? wave.MaxAliveCount : _maxAliveCount;
-    }
-
-    private int GetRemainingEnemyCount()
-    {
-        EnemyWave wave = GetCurrentWave();
-
-        if (wave == null || wave.TargetDefeatCount <= 0)
-        {
-            return CurrentEnemyCount;
-        }
-
-        return Mathf.Max(0, wave.TargetDefeatCount - _defeatedCountInWave);
-    }
-
-    private EnemyWave GetCurrentWave()
-    {
-        if (_waves == null || _currentWaveIndex < 0 || _currentWaveIndex >= _waves.Count)
-        {
-            return null;
-        }
-
-        return _waves[_currentWaveIndex];
-    }
-
-    private bool ContainsSpawner(IReadOnlyList<EnemySpawner> spawners, EnemySpawner target)
-    {
-        if (spawners == null)
-        {
-            return false;
-        }
-
-        foreach (EnemySpawner spawner in spawners)
-        {
-            if (spawner == target)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private void RemoveNullEnemies()
-    {
-        for (int i = _aliveEnemies.Count - 1; i >= 0; i--)
-        {
-            if (_aliveEnemies[i] == null)
-            {
-                _aliveEnemies.RemoveAt(i);
-            }
+            _playerTransform = player.transform;
         }
     }
 }

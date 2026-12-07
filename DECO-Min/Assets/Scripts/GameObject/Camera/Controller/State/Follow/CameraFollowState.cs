@@ -186,6 +186,9 @@ public sealed class CameraFollowState : CameraState
             orbitRotation *
             config.cameraOffset;
 
+        targetCameraPosition = _controller.ResolveCameraPosition(
+            pivotPosition, targetCameraPosition, config.fieldOfView);
+
         Transform cameraTransform =
             _camera.transform;
 

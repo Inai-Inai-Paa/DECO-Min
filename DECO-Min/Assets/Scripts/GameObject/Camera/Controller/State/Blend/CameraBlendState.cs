@@ -669,41 +669,8 @@ public sealed class CameraBlendState : CameraState
         Transform cameraTransform =
             _camera.transform;
 
-        if(_volume && _volume.Config.preventTerrainPenetration)
-        {
-			// Implement terrain penetration prevention logic here
-			Vector3 cameraOffset =
-			targetCameraPosition - targetLookPosition;
-
-			float cameraDistance =
-				cameraOffset.magnitude;
-
-			if (cameraDistance > Mathf.Epsilon)
-			{
-				Vector3 direction =
-					cameraOffset / cameraDistance;
-
-				if (Physics.Raycast(
-						targetLookPosition,
-						direction,
-						out RaycastHit hit,
-						cameraDistance,
-						_volume.Config.terrainLayerMask,
-						QueryTriggerInteraction.Ignore))
-				{
-					const float collisionMargin = 0.1f;
-
-					float correctedDistance =
-						Mathf.Max(
-							0.0f,
-							hit.distance - collisionMargin);
-
-					targetCameraPosition =
-						targetLookPosition +
-						direction * correctedDistance;
-				}
-			}
-		}
+        targetCameraPosition = _controller.ResolveCameraPosition(
+            targetLookPosition, targetCameraPosition, targetFieldOfView);
 
         cameraTransform.position =
             Vector3.Lerp(

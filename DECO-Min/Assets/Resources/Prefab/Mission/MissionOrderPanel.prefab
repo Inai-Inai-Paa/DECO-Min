@@ -572,6 +572,7 @@ GameObject:
   - component: {fileID: 318743775118482103}
   - component: {fileID: 6938203971814995120}
   - component: {fileID: 4772621280055054767}
+  - component: {fileID: 7396745706161133202}
   m_Layer: 5
   m_Name: MissionTitle
   m_TagString: Untagged
@@ -643,7 +644,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4495531139236952695}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
   m_Name: 
@@ -664,6 +665,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MissionShineAnimation
   _image: {fileID: 318743775118482103}
   intensity: 1
+--- !u!95 &7396745706161133202
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4495531139236952695}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 13812164c1ad9be43bda34f67ee0fd7a, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &4782357678740477714
 GameObject:
   m_ObjectHideFlags: 0
@@ -674,6 +697,7 @@ GameObject:
   m_Component:
   - component: {fileID: 662138489250753426}
   - component: {fileID: 7067262702274121511}
+  - component: {fileID: 2631012816455854858}
   m_Layer: 5
   m_Name: PanelRoot
   m_TagString: Untagged
@@ -718,6 +742,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 47dc50d806f70ab40b69a86bfa1d8d1c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanelAnimationEvent
+--- !u!95 &2631012816455854858
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4782357678740477714}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 7e74ddd42345d214ab5dfe20bb99e8ec, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &5854388094528371358
 GameObject:
   m_ObjectHideFlags: 0
@@ -1078,8 +1124,9 @@ MonoBehaviour:
   - {fileID: 1977384040413243145}
   - {fileID: 7751115642905488556}
   - {fileID: 2726002897261413317}
-  _titleAnimator: {fileID: 0}
-  _panelAnimator: {fileID: 0}
+  _titleAnimator: {fileID: 7396745706161133202}
+  _panelAnimator: {fileID: 2631012816455854858}
+  missionTitleImage: {fileID: 318743775118482103}
 --- !u!1 &8606004556846248783
 GameObject:
   m_ObjectHideFlags: 0

@@ -43,3 +43,13 @@ MonoBehaviour:
     missionText: test3
     reward: {fileID: 0}
     rewardSeal: 0
+  - missionType: 0
+    isClear: 0
+    objectCount: 10
+    targetObject: {fileID: 0}
+    killObject: {fileID: 11400000, guid: 805e27808fcb0d442bf4245eb575d58a, type: 2}
+    collectObject: {fileID: 11400000, guid: 89ca7a417e8f6064faf2830f5a5e4bfd, type: 2}
+    timeLimit: 0
+    missionText: test4
+    reward: {fileID: 0}
+    rewardSeal: 0

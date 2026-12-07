@@ -46,3 +46,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Missionmanager
   missionStartFlg: 0
   targetObject: {fileID: 11400000, guid: 6b43965d1590b2f488929c48f6a38708, type: 2}
+  enemyData: {fileID: 0}

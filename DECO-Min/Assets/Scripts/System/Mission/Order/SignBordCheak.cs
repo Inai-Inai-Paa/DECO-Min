@@ -9,8 +9,8 @@ public class SignBordCheak : MonoBehaviour
     {
         if (_enterFlag)
         {
-            if (Mouse.current != null && 
-                Mouse.current.leftButton.wasPressedThisFrame)
+            if (Keyboard.current != null &&
+               Keyboard.current.eKey.wasPressedThisFrame)
             {
 
                 // ミッションが開始されていないときのみ

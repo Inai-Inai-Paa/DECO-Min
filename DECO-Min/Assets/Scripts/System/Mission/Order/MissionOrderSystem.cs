@@ -14,6 +14,8 @@ public class MissionOrderSystem : MonoBehaviour
     [SerializeField] private Button[] buttonObj;
 
     [SerializeField] private GameObject[] clearIcon;
+    [SerializeField] private Animator _animator;
+
 
 
     // 仮実装
@@ -85,6 +87,7 @@ public class MissionOrderSystem : MonoBehaviour
 
     public void OrderMission()
     {
+        Debug.Log("OrderMission");
         // ミッション受注
         Missionmanager.Instance.SetMissionStartFlg(true);
         MissionUIManager.Instance.SetMissionRoot(true);
@@ -95,6 +98,7 @@ public class MissionOrderSystem : MonoBehaviour
 
     public void OrderPanelClose()
     {
+        Debug.Log("OrderPanelClose");
         // パネルを閉じるアニメーションはここ
         _orderPanel.SetActive(false);
         _isActive = false;
@@ -102,7 +106,10 @@ public class MissionOrderSystem : MonoBehaviour
 
     public void OrderPanelOpen()
     {
+        Debug.Log("OrderPanelOpen");
         // パネルを開くアニメーションはここで
+        PlayTitleEffect();
+
         _orderPanel.SetActive(true);
         _isActive = true;
 
@@ -125,5 +132,10 @@ public class MissionOrderSystem : MonoBehaviour
     {
         selectIcon.transform.position = buttonObj[_select].transform.position;
         buttonObj[_select].Select();
+    }
+
+    public void PlayTitleEffect()
+    {
+        _animator.Play("UITitleAnime", 0, 0);
     }
 }

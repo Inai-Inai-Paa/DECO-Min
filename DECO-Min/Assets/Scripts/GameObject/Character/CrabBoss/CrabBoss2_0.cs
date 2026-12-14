@@ -165,6 +165,12 @@ public class CrabBoss2_0 : Character
     [SerializeField, HideInInspector] private CrabHand leftHand;
     [SerializeField, HideInInspector] private CrabHand rightHand;
 
+    private const string ResultSceneName = "Result";
+
+    private bool defeatAnimationFinished;
+    private GameObject leftArmModel;
+    private GameObject rightArmModel;
+
     [SerializeField, HideInInspector, Min(0f)] private float approachSpeed = 8f;
     [SerializeField, HideInInspector, Min(0f)] private float attackRange = 12f;
     [SerializeField, HideInInspector, Min(0f)] private float turnSpeed = 360f;
@@ -271,7 +277,7 @@ public class CrabBoss2_0 : Character
 
     public void SetActive(bool active)
     {
-        if (isActive == active)
+        if (isActive == active || (active && bodyHealth != null && bodyHealth.IsDestroyed))
         {
             return;
         }
@@ -329,12 +335,53 @@ public class CrabBoss2_0 : Character
     public void DamageBody(int damage)
     {
         EnsureHandStates();
-        if (!CanDamageBody)
+        if (!CanDamageBody || bodyHealth.IsDestroyed)
         {
             return;
         }
 
         bodyHealth.ApplyDamage(damage);
+        if (bodyHealth.IsDestroyed && Application.isPlaying)
+        {
+            PlayDefeatAnimation();
+        }
+    }
+
+    private void PlayDefeatAnimation()
+    {
+        SetActive(false);
+        defeatAnimationFinished = false;
+        if (animator == null)
+        {
+            Debug.LogError("CrabBoss defeat animator is missing.", this);
+            return;
+        }
+
+        var events = animator.GetComponent<CrabBossDefeatAnimationEvents>();
+        if (events == null)
+        {
+            events = animator.gameObject.AddComponent<CrabBossDefeatAnimationEvents>();
+        }
+
+        events.Initialize(this);
+        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        animator.SetTrigger("Dead");
+    }
+
+    internal void OnDefeatFallFinished()
+    {
+        if (!bodyHealth.IsDestroyed || defeatAnimationFinished)
+        {
+            return;
+        }
+
+        defeatAnimationFinished = true;
+        LoadResultScene();
+    }
+
+    private void LoadResultScene()
+    {
+        FadeSceneTransition.Load(ResultSceneName);
     }
 
     public void RestoreBodyHealth()
@@ -630,6 +677,13 @@ public class CrabBoss2_0 : Character
                 case Phase.LeftRecovery:
                     animator.SetTrigger("Back");
                     break;
+                case Phase.FinalJumpTravel:
+                    animator.SetTrigger("Jump");
+                    break;
+
+                case Phase.LandingRecovery:
+                    animator.SetTrigger("Land");
+                    break;
             }
         }
     }
@@ -790,20 +844,41 @@ public class CrabBoss2_0 : Character
     {
         EnsureHandStates();
         EnsureHandReferences();
-        SetHandActive(leftHand, !leftHandState.IsDestroyed);
-        SetHandActive(rightHand, !rightHandState.IsDestroyed);
+        SetHandActive(leftHand, leftArmModel, !leftHandState.IsDestroyed);
+        SetHandActive(rightHand, rightArmModel, !rightHandState.IsDestroyed);
     }
 
-    private void SetHandActive(CrabHand hand, bool active)
+    private void SetHandActive(CrabHand hand, GameObject armModel, bool active)
     {
         if (hand != null && hand.gameObject.activeSelf != active)
         {
             hand.gameObject.SetActive(active);
         }
+
+        if (armModel != null && armModel.activeSelf != active)
+        {
+            armModel.SetActive(active);
+        }
     }
 
     private void EnsureHandReferences()
     {
+        if (animator != null && (leftArmModel == null || rightArmModel == null))
+        {
+            foreach (Transform part in animator.GetComponentsInChildren<Transform>(true))
+            {
+                switch (part.name)
+                {
+                    case "club_L":
+                        leftArmModel = part.gameObject;
+                        break;
+                    case "club_R":
+                        rightArmModel = part.gameObject;
+                        break;
+                }
+            }
+        }
+
         if (leftHand == null || rightHand == null)
         {
             CrabHand[] hands = GetComponentsInChildren<CrabHand>(true);
@@ -909,11 +984,11 @@ public class CrabBoss2_0 : Character
         if (other.gameObject.CompareTag("PlayerAttack"))
         {
             if (!leftHandState.IsDestroyed)
-                DamageLeftHand(25);
+                DamageLeftHand(5);
             else if (!rightHandState.IsDestroyed)
-                DamageRightHand(25);
+                DamageRightHand(5);
             else
-                DamageBody(50);
+                DamageBody(10);
 
             Destroy(other.gameObject);
         }

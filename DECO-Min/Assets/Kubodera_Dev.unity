@@ -923,6 +923,29 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!136 &222641394
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 222641390}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 300
+  m_Height: 1
+  m_Direction: 1
+  m_Center: {x: 0, y: 220, z: 20}
 --- !u!95 &223315377 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 7898728597617344766, guid: 010d09d6baf04794d980156855ee9ed8, type: 3}
@@ -6651,6 +6674,30 @@ PrefabInstance:
       propertyPath: animator
       value: 
       objectReference: {fileID: 222641392}
+    - target: {fileID: 2928597691968798505, guid: a0bd2c74743f4b49942622ea8522bb33, type: 3}
+      propertyPath: bodyHealth.maxHealth
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 2928597691968798505, guid: a0bd2c74743f4b49942622ea8522bb33, type: 3}
+      propertyPath: leftHandState.maxHealth
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 2928597691968798505, guid: a0bd2c74743f4b49942622ea8522bb33, type: 3}
+      propertyPath: bodyHealth.currentHealth
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 2928597691968798505, guid: a0bd2c74743f4b49942622ea8522bb33, type: 3}
+      propertyPath: rightHandState.maxHealth
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 2928597691968798505, guid: a0bd2c74743f4b49942622ea8522bb33, type: 3}
+      propertyPath: leftHandState.currentHealth
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 2928597691968798505, guid: a0bd2c74743f4b49942622ea8522bb33, type: 3}
+      propertyPath: rightHandState.currentHealth
+      value: 50
+      objectReference: {fileID: 0}
     - target: {fileID: 5162080327268488975, guid: a0bd2c74743f4b49942622ea8522bb33, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -6714,6 +6761,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6012815609525891523, guid: a0bd2c74743f4b49942622ea8522bb33, type: 3}
       insertIndex: -1
       addedObject: {fileID: 222641392}
+    - targetCorrespondingSourceObject: {fileID: 6012815609525891523, guid: a0bd2c74743f4b49942622ea8522bb33, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 222641394}
   m_SourcePrefab: {fileID: 100100000, guid: a0bd2c74743f4b49942622ea8522bb33, type: 3}
 --- !u!1001 &1262656129551731645
 PrefabInstance:

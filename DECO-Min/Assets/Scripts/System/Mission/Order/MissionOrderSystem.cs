@@ -19,6 +19,7 @@ public class MissionOrderSystem : MonoBehaviour
 
     [SerializeField] private Image missionTitleImage;
 
+    [SerializeField] private GameObject _buttons;
 
     // 仮実装
     private int _select = 0;
@@ -41,6 +42,7 @@ public class MissionOrderSystem : MonoBehaviour
         _orderPanel.SetActive(false);
 
         ChangeColor();
+        SetButtons(false);
     }
 
     private void Update()
@@ -48,6 +50,8 @@ public class MissionOrderSystem : MonoBehaviour
 
         //パネルが表示されてなければリターン
         if (!_isActive) return;
+
+        if (!_buttons) return;
 
         // 決定ボタン = Enter
         if (Keyboard.current != null &&
@@ -157,5 +161,10 @@ public class MissionOrderSystem : MonoBehaviour
         // 初期透明用
         missionTitleImage.color = new Color(1, 1, 1, 0);
         Debug.Log("changecolor");
+    }
+
+    public void SetButtons(bool flg)
+    {
+        _buttons.SetActive(flg);
     }
 }

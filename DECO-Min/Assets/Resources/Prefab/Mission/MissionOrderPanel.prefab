@@ -665,6 +665,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MissionShineAnimation
   _image: {fileID: 318743775118482103}
   intensity: 1
+  startOffset: {x: 0, y: 0}
 --- !u!95 &7396745706161133202
 Animator:
   serializedVersion: 7
@@ -1127,6 +1128,7 @@ MonoBehaviour:
   _titleAnimator: {fileID: 7396745706161133202}
   _panelAnimator: {fileID: 2631012816455854858}
   missionTitleImage: {fileID: 318743775118482103}
+  _buttons: {fileID: 3157157978331207917}
 --- !u!1 &8606004556846248783
 GameObject:
   m_ObjectHideFlags: 0

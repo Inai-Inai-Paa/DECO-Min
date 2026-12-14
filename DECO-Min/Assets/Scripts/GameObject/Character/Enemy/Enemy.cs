@@ -79,6 +79,8 @@ public partial class Enemy : Character, IDamageable
     [SerializeField, Min(0.0f)]
     private float _sightMemoryDuration = 1.5f;
 
+    [SerializeField] private string _effectKey = "Hakken";
+
     [Header("Move Area")]
     [Space(2)]
     [SerializeField]
@@ -1572,6 +1574,13 @@ public partial class Enemy : Character, IDamageable
         {
             _awareness = EnemyAwareness.Alert;
             _awarenessTimer = 0.0f;
+
+            if(EffectPoolManager.Instance)
+            {
+                var effPosition = GetEyePosition() + (Vector3.up * 0.75f);
+                EffectPoolManager.Instance.Play(_effectKey, effPosition, Quaternion.LookRotation(Camera.main.transform.position - effPosition));
+            }
+
             return;
         }
 

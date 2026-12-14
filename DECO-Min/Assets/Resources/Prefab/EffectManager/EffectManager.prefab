@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5678014665159938938
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4088227130282149159}
+  - component: {fileID: 655128061221495579}
+  m_Layer: 0
+  m_Name: EffectManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4088227130282149159
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5678014665159938938}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &655128061221495579
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5678014665159938938}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19b4c71ffce1d648b6c8f9ff3415a24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EffectPoolManager
+  effects:
+  - key: Walk
+    prefab: {fileID: 1326968135911128946, guid: 6a9a849fdcf547f49a1cd5614876dd47, type: 3}
+    maxCount: 10
+  - key: Jump
+    prefab: {fileID: 1326968135911128946, guid: 84780eb6b22f2c946b13b2233f73ee19, type: 3}
+    maxCount: 3
+  - key: Popper
+    prefab: {fileID: 6138421578836357952, guid: d19399deb2a094b4590637a0112da53c, type: 3}
+    maxCount: 3
+  - key: Tranporin
+    prefab: {fileID: 8045061133148636153, guid: 87f3d23a8fac1094787a6c47449c30c4, type: 3}
+    maxCount: 2
+  - key: Finisher
+    prefab: {fileID: 1377360995536639145, guid: bfa14b0fa38a134439c7db1d33b07f5f, type: 3}
+    maxCount: 3
+  - key: Hakken
+    prefab: {fileID: 5562246919431256647, guid: c3813ee32f39fd04f954c9e3227259af, type: 3}
+    maxCount: 10

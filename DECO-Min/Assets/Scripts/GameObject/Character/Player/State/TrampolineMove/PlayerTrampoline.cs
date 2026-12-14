@@ -13,6 +13,9 @@ public class PlayerTrampoline : PlayerState
     [SerializeField] private float _rotationSpeed = 10.0f;       // Œü‚«‚ğ‡‚í‚¹‚é‘¬‚³
     [SerializeField] private float _approachThreshold = 0.5f;    // “’B‚Æ‚İ‚È‚·‹——£
 
+    [Header("Spline Effect")]
+    [SerializeField] private string _splineEffectKey = "Tranporin";
+
     private SplineAnimate _animate;
     private bool _isPlaying = false;
 
@@ -110,6 +113,10 @@ public class PlayerTrampoline : PlayerState
         if (_isPlaying && _animate != null && _animate.IsPlaying == false)
         {
             _isPlaying = false;
+            if(EffectPoolManager.Instance != null)
+            { 
+                EffectPoolManager.Instance.Play(_splineEffectKey, player.transform.position, Quaternion.identity);
+            }
             player.ChangePlayerState(Instantiate(_moveState));
         }
     }

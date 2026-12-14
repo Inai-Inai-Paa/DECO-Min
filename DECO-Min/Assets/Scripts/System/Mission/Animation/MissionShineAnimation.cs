@@ -14,4 +14,9 @@ public class MissionShineAnimation : MonoBehaviour
         _image.material.SetFloat("_Intensity", intensity);
         _image.material.SetVector("_StartOffset", startOffset);
     }
+
+    public void SetButtons()
+    {
+        MissionOrderSystem.Instance.SetButtons(true);
+    }
 }

@@ -8,6 +8,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Demo/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Kubodera_Dev.unity
+    guid: 9009c88ae09488f4ca0819fcb71077c5
+  - enabled: 1
+    path: Assets/Scenes/HayakawaTestScene/Result.unity
+    guid: f5cef373da167da489480da6783fcd82
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings: {fileID: 11400000, guid: 7e3738909bd2d7d4ba768926d20baf08, type: 2}

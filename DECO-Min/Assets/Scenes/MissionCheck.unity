@@ -2539,6 +2539,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 181320720}
     m_Modifications:
+    - target: {fileID: 318743775118482103, guid: 349d6932e45d70549a7c087d920313d1, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 2100000, guid: 829c928445776a54b970be074f5e2454, type: 2}
     - target: {fileID: 4004085148541699520, guid: 349d6932e45d70549a7c087d920313d1, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -2547,6 +2551,18 @@ PrefabInstance:
       propertyPath: _animator
       value: 
       objectReference: {fileID: 1850287591}
+    - target: {fileID: 4744033460867814036, guid: 349d6932e45d70549a7c087d920313d1, type: 3}
+      propertyPath: _panelAnimator
+      value: 
+      objectReference: {fileID: 1168267241}
+    - target: {fileID: 4744033460867814036, guid: 349d6932e45d70549a7c087d920313d1, type: 3}
+      propertyPath: _titleAnimator
+      value: 
+      objectReference: {fileID: 1850287591}
+    - target: {fileID: 4744033460867814036, guid: 349d6932e45d70549a7c087d920313d1, type: 3}
+      propertyPath: missionTitleImage
+      value: 
+      objectReference: {fileID: 1850287594}
     - target: {fileID: 7822500930486136320, guid: 349d6932e45d70549a7c087d920313d1, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -2669,6 +2685,17 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1850287594 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 318743775118482103, guid: 349d6932e45d70549a7c087d920313d1, type: 3}
+  m_PrefabInstance: {fileID: 1850287589}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1850287590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1001 &1968585753
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -8,6 +8,9 @@ public partial class Enemy
     public const float StunDuration = 15.0f;
     public const int FinisherBodyLengthCount = 4;
 
+    [Header("Finisher Effect")]
+    [SerializeField] private string _finisherEffectTag = "Finisher";
+
     private const float DisappearDuration = 1.0f;
 
     private struct ColliderPassState
@@ -207,6 +210,11 @@ public partial class Enemy
         {
             Debug.LogError($"SealPrefab is not assigned on {name}.", this);
             return false;
+        }
+
+        if(EffectPoolManager.Instance)
+        {
+            EffectPoolManager.Instance.Play(_finisherEffectTag, transform.position, transform.rotation);
         }
 
         Vector3 spawnPosition = transform.position;

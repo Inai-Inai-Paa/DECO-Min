@@ -15,6 +15,9 @@ public class PlayerAttack : PlayerState
 
     [SerializeField] private int _attackNeedSeal;//変数名終わってるか
 
+    [Header("エフェクト")]
+    [SerializeField] private string _attackEffectKey = "Popper";
+
     /// <summary>
     /// カウンタを回して、行動を管理
     /// </summary>
@@ -42,6 +45,10 @@ public class PlayerAttack : PlayerState
     private void Attack()
     {
         Instantiate(_attackPrefab, player.transform.position, player.transform.rotation);
+        if(EffectPoolManager.Instance)
+        {
+            EffectPoolManager.Instance.Play(_attackEffectKey, player.transform.position, player.transform.rotation);
+        }
         _wasAttack = true;
 
         player.RemoveSeal(_attackNeedSeal);

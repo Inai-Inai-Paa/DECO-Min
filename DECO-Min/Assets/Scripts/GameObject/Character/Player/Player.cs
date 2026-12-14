@@ -14,19 +14,19 @@ public partial class Player : Character
     [SerializeField] private PlayerSkill _skill;
     public PlayerSkill Skill => _skill;
 
-    [Header("?X?e?[?g")]
+    [Header("ステート")]
     [Space(2)]
     [SerializeField]
     private PlayerState initState = null;
-    [SerializeField] private PlayerDamage playerDamage = null; //???}???u ???????K?v????
+    [SerializeField] private PlayerDamage playerDamage = null; //応急処置 後で変える必要あり
 
-    [Header("??n????")]
+    [Header("接地判定")]
     [Space(2)]
     [SerializeField]
-    private Vector3 groundCheckPos;     // ??????z?u?I?u?W?F?N?g
+    private Vector3 groundCheckPos;     // 足元の配置オブジェクト
     [SerializeField]
-    private LayerMask groundLayer;      // Ground???C???[???w??
-    private float rayDistance = 0.2f;   // ??????L???????
+    private LayerMask groundLayer;      // Groundレイヤーを指定
+    private float rayDistance = 0.2f;   // 光線を伸ばす長さ
     [HideInInspector]
     public bool isGrounded;
 
@@ -44,14 +44,14 @@ public partial class Player : Character
     // PeelAction
     private float _peelLastTime = -Mathf.Infinity;
 
-    [Header("?A?j???[?V????")]
+    [Header("アニメーション")]
     [SerializeField] public Animator _animator;
     [SerializeField] private float _idleStartTime = 3f;
     private float _idleTimer;
 
     private void Awake()
     {
-        //?v???C???[?X?e?[?^?X???L?????N?^?[?X?e?[?^?X??????
+        //プレイヤーステータスをキャラクターステータスから取得
         _status = Instantiate((PlayerStatus)characterStatus);
         _skill = Instantiate(_skillPrefab);
         _status.TotalSealCount = 100;
@@ -93,11 +93,11 @@ public partial class Player : Character
 
     protected override void FixedUpdate()
     {
-        // ??????????????????????L???
+        // 足元から下に向かって光線を伸ばす
         isGrounded = Physics.Raycast(transform.position + groundCheckPos, Vector3.down, rayDistance, groundLayer);
         cameraForward = Vector3.Scale(mainCamera.transform.forward, new Vector3(1, 0, 1)).normalized;
 
-        //?A?j???[?V??????W
+        //アニメーション関係
         if (_animator != null)
         {
             _animator.SetBool("IsGround", isGrounded);
@@ -132,14 +132,14 @@ public partial class Player : Character
         stateMachine.ChangeState(nextState);
     }
 
-    // ?_???[?W????
+    // ダメージ処理
     public void ApplyDamage(float damage)
     {
         _status.currentHealth -= damage;
 
         if (_status.currentHealth <= 0.0f)
         {
-            // ???S????
+            // 死亡処理
         }
     }
 
@@ -201,7 +201,7 @@ public partial class Player : Character
         _knockbackTimer -= Time.fixedDeltaTime;
     }
 
-    // ?V?[??????????
+    // シール増減処理
     public void AddSeal(int amount, bool isAddTortal)
     {
         if (isAddTortal)
@@ -216,7 +216,7 @@ public partial class Player : Character
             _status.CurrentSealCount = 0;
     }
 
-    // ?????s???N?[???_?E??
+    // 剥離行動クールダウン
     public bool TryPeelAction(float cooldown)
     {
         if (Time.time - _peelLastTime >= cooldown)

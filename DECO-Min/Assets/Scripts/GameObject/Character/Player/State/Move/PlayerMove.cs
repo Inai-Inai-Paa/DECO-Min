@@ -15,7 +15,12 @@ public class PlayerMove : PlayerState
     [Header("ジャンプ力")]
     [Tooltip("ジャンプ力です。")]
     public float jumpForce = 5.0f;
-    
+
+    [Header("歩きのエフェクト設定")]
+    [SerializeField] private string _walkEffectKey = "Walk";
+    [SerializeField] private float _walkEffectInterval = 0.25f;
+    private float _walkEffectTimer = 0.0f;
+
 
     public override void Update()
     {
@@ -49,16 +54,29 @@ public class PlayerMove : PlayerState
     {
         Move();
 
-        //ジャンプ
         if (player.isGrounded && player.playerInputData.HasJumpBuffered(0.05f))
         {
             player.playerInputData.JumpPressedTime = -Mathf.Infinity;
-            player.baseVelocity = new Vector3(player.baseVelocity.x, jumpForce, player.baseVelocity.z);
+            player.baseVelocity = new Vector3(
+                player.baseVelocity.x,
+                jumpForce,
+                player.baseVelocity.z);
 
-            if (player._animator != null) player._animator.SetTrigger("Jump");
+            if (player._animator != null)
+            {
+                player._animator.SetTrigger("Jump");
+            }
+
+            _walkEffectTimer = 0f;
+            return;
         }
-        else
-            if (player._animator != null) player._animator.ResetTrigger("Jump");
+
+        if (player._animator != null)
+        {
+            player._animator.ResetTrigger("Jump");
+        }
+
+        UpdateWalkEffect();
     }
 
     private void Move()
@@ -92,8 +110,35 @@ public class PlayerMove : PlayerState
         player.baseVelocity = new Vector3(velocity.x, player.baseVelocity.y, velocity.z);
     }
 
+    private void UpdateWalkEffect()
+    {
+        Vector3 velocity = player.baseVelocity;
+        float horizontalSpeedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
+
+        if (!player.isGrounded || horizontalSpeedSquared <= 0.0001f)
+        {
+            _walkEffectTimer = 0f;
+            return;
+        }
+
+        _walkEffectTimer -= Time.fixedDeltaTime;
+        if (_walkEffectTimer > 0f)
+        {
+            return;
+        }
+
+        _walkEffectTimer = _walkEffectInterval;
+
+        EffectPoolManager manager = EffectPoolManager.Instance;
+        if (manager != null)
+        {
+            manager.Play(_walkEffectKey, player.transform.position + (player.transform.up * -0.5f), player.transform.rotation * Quaternion.Euler(0f, 65f, 0f));
+        }
+    }
+
     public override void Exit()
     {
+        _walkEffectTimer = 0f;
         player.baseVelocity = Vector3.zero;
     }
 }
